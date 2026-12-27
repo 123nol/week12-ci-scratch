@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 class CountingEventsRepository implements EventsRepository {
   CountingEventsRepository(List<Event> events) : events = [...events];
 
-  final List<Event> events;
+    final List<Event> events;
   int fetchAllCalls = 0;
 
   @override
