@@ -52,7 +52,7 @@ jobs:
         run: flutter test --coverage -x golden
       - name: Check coverage
         env:
-          COVERAGE_FLOOR: '60'
+          COVERAGE_FLOOR: '99'
         run: python3 tool/check_coverage.py "$COVERAGE_FLOOR"
       - uses: actions/upload-artifact@v4
         if: always()
