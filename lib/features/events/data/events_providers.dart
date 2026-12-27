@@ -59,4 +59,4 @@ Future<Event?> event(Ref ref, String id) {
 /// The clock, as a provider, so screens that split upcoming/past can be
 /// tested with a fixed time.
 @riverpod
-DateTime now(Ref ref) => DateTime.now();
+DateTime now(Ref ref) => DateTime.now().toLocal();
