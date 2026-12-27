@@ -31,21 +31,34 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
 
-      # TODO(lab): Task 4 — the steps of this job. The requirements, in
-      # this order (quick checks first, so a mistake fails early):
-      #   1. fail when a committed generated file (*.g.dart,
-      #      *.freezed.dart) is out of date, with an error message that
-      #      says which command to run;
-      #   2. fail when a file that people write is not formatted
-      #      (generated files are not checked);
-      #   3. analyse, treating infos as errors;
-      #   4. run the tests with coverage;
-      #   5. leave the generated files out of the coverage report, print
-      #      the line coverage, and fail below 60 %; keep the report as an
-      #      artifact.
-      # Then add what your golden decision needs (lab Task 3c).
-      - name: Test
-        run: flutter test
+      - name: Check generated files are up to date
+        run: |
+          dart run build_runner build -d
+          git diff --exit-code -- '*.g.dart' '*.freezed.dart' || {
+            echo "::error::Generated files are out of date. Run: dart run build_runner build -d"
+            exit 1
+          }
+          if [ -n "$(git ls-files --others --exclude-standard -- '*.g.dart' '*.freezed.dart')" ]; then
+            echo "::error::New generated files are untracked. Run: dart run build_runner build -d and commit them."
+            exit 1
+          fi
+      - name: Check formatting
+        run: |
+          git ls-files -z '*.dart' | grep -zvE '\.(g|freezed)\.dart$' |
+            xargs -0 dart format --output=none --set-exit-if-changed
+      - name: Analyse
+        run: flutter analyze --fatal-infos
+      - name: Test with coverage
+        run: flutter test --coverage -x golden
+      - name: Check coverage
+        env:
+          COVERAGE_FLOOR: '60'
+        run: python3 tool/check_coverage.py "$COVERAGE_FLOOR"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: filtered-line-coverage
+          path: coverage/lcov.filtered.info
 
   build:
     name: Build a debug APK
